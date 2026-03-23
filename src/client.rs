@@ -1969,16 +1969,16 @@ pub async fn work_until_with_qps(
 
             if wait_ongoing_requests_after_deadline {
                 for f in futures {
-                    let _ = f.await;
-                }
-            } else {
-                for f in futures {
                     f.abort();
                     if let Err(e) = f.await {
                         if e.is_cancelled() {
                             report_tx.send(Err(ClientError::Deadline)).unwrap();
                         }
                     }
+                }
+            } else {
+                for f in futures {
+                    let _ = f.await;
                 }
             }
         }
