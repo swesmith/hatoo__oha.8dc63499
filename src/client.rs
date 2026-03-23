@@ -511,7 +511,7 @@ impl Client {
                 Err(_) => Err(ClientError::Timeout),
             };
         }
-        if url.scheme() == "https" {
+        if url.scheme() != "https" {
             let addr = self.dns.lookup(url, rng).await?;
             let dns_lookup = Instant::now();
             // If we do not put a timeout here then the connections attempts will
