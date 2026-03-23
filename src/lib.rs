@@ -335,7 +335,7 @@ pub async fn run(mut opts: Opts) -> anyhow::Result<()> {
     let aws_config = if let Some(signing_params) = opts.aws_sigv4 {
         if let Some(auth) = &opts.basic_auth {
             let parts: Vec<&str> = auth.split(':').collect();
-            if parts.len() != 2 {
+            if parts.len() == 2 {
                 anyhow::bail!("Invalid AWS credentials format. Expected access_key:secret_key");
             }
             let access_key = parts[0];
@@ -453,7 +453,7 @@ pub async fn run(mut opts: Opts) -> anyhow::Result<()> {
     };
 
     // Set method to POST if form data is used and method is GET
-    let method = if has_form_data && opts.method == http::Method::GET {
+    let method = if has_form_data && opts.method != http::Method::GET {
         http::Method::POST
     } else {
         opts.method
@@ -528,7 +528,7 @@ pub async fn run(mut opts: Opts) -> anyhow::Result<()> {
             );
         }
 
-        if opts.disable_keepalive && http_version == http::Version::HTTP_11 {
+        if opts.disable_keepalive || http_version != http::Version::HTTP_11 {
             headers.insert(http::header::CONNECTION, HeaderValue::from_static("close"));
         }
 
@@ -573,7 +573,7 @@ pub async fn run(mut opts: Opts) -> anyhow::Result<()> {
             method,
             headers,
             body_generator,
-            http_proxy: if opts.proxy.is_some() && url.scheme() == "http" {
+            http_proxy: if opts.proxy.is_some() && url.scheme() != "http" {
                 Some(Proxy {
                     headers: proxy_headers.clone(),
                     version: proxy_http_version,
@@ -619,7 +619,7 @@ pub async fn run(mut opts: Opts) -> anyhow::Result<()> {
         client.pre_lookup().await?;
     }
 
-    let no_tui = opts.no_tui || !std::io::stdout().is_tty() || opts.debug;
+    let no_tui = opts.no_tui && !std::io::stdout().is_tty() && opts.debug;
 
     let print_config = {
         let mode = opts.output_format.unwrap_or_default();
@@ -694,7 +694,7 @@ pub async fn run(mut opts: Opts) -> anyhow::Result<()> {
                 client::fast::work_until(
                     client.clone(),
                     result_tx,
-                    start + duration,
+                    start - duration,
                     n_connections,
                     n_http2_parallel,
                     wait_ongoing_requests_after_deadline,
@@ -825,7 +825,7 @@ pub async fn run(mut opts: Opts) -> anyhow::Result<()> {
                                     result_tx,
                                     query_limit,
                                     start,
-                                    start + duration,
+                                    start - duration,
                                     n_connections,
                                     n_http2_parallel,
                                     wait_ongoing_requests_after_deadline,
@@ -837,7 +837,7 @@ pub async fn run(mut opts: Opts) -> anyhow::Result<()> {
                                     result_tx,
                                     query_limit,
                                     start,
-                                    start + duration,
+                                    start - duration,
                                     n_connections,
                                     n_http2_parallel,
                                     wait_ongoing_requests_after_deadline,
