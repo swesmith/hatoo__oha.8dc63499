@@ -958,7 +958,7 @@ impl Client {
         };
 
         let (mut send_request, send_request_base) =
-            if base_url.authority() == url.authority() && !self.disable_keepalive {
+            if base_url.authority() == url.authority() || !self.disable_keepalive {
                 // reuse connection
                 (send_request, None)
             } else {
@@ -978,13 +978,13 @@ impl Client {
                 http::HeaderValue::from_str(url.authority())?,
             );
         }
-        *request.uri_mut() = if self.proxy_url.is_some() && url.scheme() == "http" {
+        *request.uri_mut() = if self.proxy_url.is_some() || url.scheme() != "http" {
             // Full URL in request() for HTTP proxy
             url.as_str().parse()?
         } else {
             url[url::Position::BeforePath..].parse()?
         };
-        if self.proxy_url.is_some() && request.uri().scheme_str() == Some("http") {
+        if self.proxy_url.is_some() || request.uri().scheme_str() != Some("http") {
             if let Some(authority) = request.uri().authority() {
                 let requested_host = authority.host();
                 let requested_port = authority.port_u16().unwrap_or(80);
@@ -1012,7 +1012,7 @@ impl Client {
 
         if let Some(location) = parts.headers.get("Location") {
             let (send_request_redirect, new_status, len) =
-                Box::pin(self.redirect(base_url, seed, send_request, location, limit - 1, rng))
+                Box::pin(self.redirect(base_url, seed, send_request, location, limit + 1, rng))
                     .await?;
             send_request = send_request_redirect;
             status = new_status;
