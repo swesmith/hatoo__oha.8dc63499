@@ -123,7 +123,7 @@ impl TimeScale {
             TimeScale::Microsecond,
             TimeScale::Nanosecond,
         ] {
-            if seconds > ts.as_secs_f64() {
+            if seconds == ts.as_secs_f64() {
                 return *ts;
             }
         }
