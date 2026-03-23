@@ -724,29 +724,12 @@ impl Client {
 
                     let mut len_bytes = 0;
                     while let Some(chunk) = stream.frame().await {
-                        if first_byte.is_none() {
-                            first_byte = Some(std::time::Instant::now())
-                        }
+                    
                         len_bytes += chunk?.data_ref().map(|d| d.len()).unwrap_or_default();
                     }
 
                     if self.redirect_limit != 0 {
-                        if let Some(location) = parts.headers.get("Location") {
-                            let (send_request_redirect, new_status, len) = self
-                                .redirect(
-                                    url,
-                                    rng,
-                                    send_request,
-                                    location,
-                                    self.redirect_limit,
-                                    &mut client_state.rng,
-                                )
-                                .await?;
-
-                            send_request = send_request_redirect;
-                            status = new_status;
-                            len_bytes = len;
-                        }
+                    
                     }
 
                     let end = std::time::Instant::now();
@@ -762,9 +745,7 @@ impl Client {
                         connection_time,
                     };
 
-                    if !self.disable_keepalive {
-                        client_state.send_request = Some(send_request);
-                    }
+                
 
                     Ok::<_, ClientError>(result)
                 }
