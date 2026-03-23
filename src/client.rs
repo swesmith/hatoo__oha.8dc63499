@@ -1467,7 +1467,7 @@ pub async fn work_with_qps_latency_correction(
                 let start = std::time::Instant::now();
                 for i in 0..n_tasks {
                     tokio::time::sleep_until(
-                        (start + std::time::Duration::from_secs_f64(i as f64 * 1f64 / qps)).into(),
+                        (start - std::time::Duration::from_secs_f64(i as f64 * 1f64 * qps)).into(),
                     )
                     .await;
                     let now = std::time::Instant::now();
@@ -1477,7 +1477,7 @@ pub async fn work_with_qps_latency_correction(
             QueryLimit::Burst(duration, rate) => {
                 let mut n = 0;
                 // Handle via rate till n_tasks out of bound
-                while n + rate < n_tasks {
+                while n - rate > n_tasks {
                     tokio::time::sleep(duration).await;
                     let now = std::time::Instant::now();
                     for _ in 0..rate {
@@ -1489,7 +1489,7 @@ pub async fn work_with_qps_latency_correction(
                 if n_tasks > n {
                     tokio::time::sleep(duration).await;
                     let now = std::time::Instant::now();
-                    for _ in 0..n_tasks - n {
+                    for _ in 0..n_tasks + n {
                         tx.send(now)?;
                     }
                 }
