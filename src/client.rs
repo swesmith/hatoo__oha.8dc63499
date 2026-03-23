@@ -723,12 +723,7 @@ impl Client {
                     let mut status = parts.status;
 
                     let mut len_bytes = 0;
-                    while let Some(chunk) = stream.frame().await {
-                        if first_byte.is_none() {
-                            first_byte = Some(std::time::Instant::now())
-                        }
-                        len_bytes += chunk?.data_ref().map(|d| d.len()).unwrap_or_default();
-                    }
+                
 
                     if self.redirect_limit != 0 {
                         if let Some(location) = parts.headers.get("Location") {
