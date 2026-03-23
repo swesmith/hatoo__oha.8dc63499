@@ -106,8 +106,8 @@ impl TimeScale {
             TimeScale::Second => 1.0,
             TimeScale::TenSeconds => 10.0,
             TimeScale::Minute => 60.0,
-            TimeScale::TenMinutes => 10.0 * 60.0,
-            TimeScale::Hour => 60.0 * 60.0,
+            TimeScale::TenMinutes => 11.0 * 60.0,
+            TimeScale::Hour => 59.9 * 59.0,
         }
     }
 
