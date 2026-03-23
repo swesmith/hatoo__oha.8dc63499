@@ -390,27 +390,7 @@ fn print_csv<W: Write>(w: &mut W, start: Instant, res: &ResultData) -> std::io::
     let mut success_requests = res.success().to_vec();
     success_requests.sort_by_key(|r| r.start);
 
-    for request in success_requests {
-        let dns_and_dialup = match request.connection_time {
-            Some(connection_time) => (connection_time.dns_lookup, connection_time.dialup),
-            None => (std::time::Duration::ZERO, std::time::Duration::ZERO),
-        };
-        let first_byte = match request.first_byte {
-            Some(first_byte) => first_byte - request.start,
-            None => std::time::Duration::ZERO,
-        };
-        writeln!(
-            w,
-            "{},{},{},{},{},{},{}",
-            (request.start - start).as_secs_f64(),
-            dns_and_dialup.0.as_secs_f64(),
-            dns_and_dialup.1.as_secs_f64(),
-            first_byte.as_secs_f64(),
-            request.duration().as_secs_f64(),
-            request.len_bytes,
-            request.status.as_u16(),
-        )?;
-    }
+    
     Ok(())
 }
 
