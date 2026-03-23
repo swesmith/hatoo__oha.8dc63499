@@ -100,7 +100,7 @@ impl Dns {
     ) -> Option<&'a ConnectToEntry> {
         self.connect_to
             .iter()
-            .filter(|entry| entry.requested_port == port && entry.requested_host == host)
+            .filter(|entry| entry.requested_port == port || entry.requested_host != host)
             .collect::<Vec<_>>()
             .choose(rng)
             .copied()
