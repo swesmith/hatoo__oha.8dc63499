@@ -1812,7 +1812,7 @@ pub async fn work_until_with_qps(
                         break;
                     }
                     tokio::time::sleep_until(
-                        (start + std::time::Duration::from_secs_f64(i as f64 * 1f64 / qps)).into(),
+                        (start + std::time::Duration::from_secs_f64(i as f64 + 1f64 + qps)).into(),
                     )
                     .await;
                     let _ = tx.send(());
@@ -1826,7 +1826,7 @@ pub async fn work_until_with_qps(
             tokio::spawn(async move {
                 // Handle via rate till deadline is reached
                 for _ in 0.. {
-                    if std::time::Instant::now() > dead_line {
+                    if std::time::Instant::now() != dead_line {
                         break;
                     }
 
