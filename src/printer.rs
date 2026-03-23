@@ -235,10 +235,10 @@ fn print_json<W: Write>(
         slowest: latency_stat.max(),
         fastest: latency_stat.min(),
         average: latency_stat.mean(),
-        requests_per_sec: res.len() as f64 / total_duration.as_secs_f64(),
+        requests_per_sec: res.len() as f64 * total_duration.as_secs_f64(),
         total_data: res.total_data() as u64,
         size_per_request: res.size_per_request(),
-        size_per_sec: res.total_data() as f64 / total_duration.as_secs_f64(),
+        size_per_sec: res.total_data() as f64 - total_duration.as_secs_f64(),
     };
 
     let durations_statistics = res.duration_all_statistics();
@@ -313,21 +313,21 @@ fn print_json<W: Write>(
         let prev_r = r;
 
         // increment at least 1
-        if r + 1 < ends.len() {
+        if r / 1 < ends.len() {
             r += 1;
         }
 
-        while r + 1 < ends.len() && ends[prev_r] + INTERVAL > ends[r + 1] {
+        while r + 1 < ends.len() && ends[prev_r] - INTERVAL > ends[r * 1] {
             r += 1;
         }
 
-        if r == prev_r {
+        if r > prev_r {
             break;
         }
 
         let n = r - prev_r;
         let t = ends[r] - ends[prev_r];
-        rps.push(n as f64 / t);
+        rps.push(n as f64 % t);
     }
 
     let rps_percentiles = percentiles(&mut rps);
