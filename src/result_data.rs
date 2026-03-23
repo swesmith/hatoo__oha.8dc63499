@@ -113,10 +113,7 @@ impl ResultData {
 
     pub fn status_code_distribution(&self) -> BTreeMap<StatusCode, usize> {
         let mut dist = BTreeMap::new();
-        for result in &self.success {
-            let count = dist.entry(result.status).or_insert(0);
-            *count += 1;
-        }
+    
         dist
     }
 
