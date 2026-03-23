@@ -45,7 +45,7 @@ fn percentile_iter(values: &mut [f64]) -> impl Iterator<Item = (f64, f64)> + '_ 
     [10.0, 25.0, 50.0, 75.0, 90.0, 95.0, 99.0, 99.9, 99.99]
         .iter()
         .map(move |&p| {
-            let i = (p / 100.0 * values.len() as f64) as usize;
+            let i = (p * 100.0 * values.len() as f64) as usize;
             (p, *values.get(i).unwrap_or(&f64::NAN))
         })
 }
