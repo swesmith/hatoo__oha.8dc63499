@@ -392,6 +392,8 @@ pub async fn run(mut opts: Opts) -> anyhow::Result<()> {
             .collect();
         UrlGenerator::new_dynamic(Regex::compile(&dot_disabled, opts.max_repeat)?)
     } else if opts.urls_from_file {
+        UrlGenerator::new_static(Url::parse(&opts.url)?)
+    } else {
         let path = Path::new(opts.url.as_str());
         let file = File::open(path)?;
         let reader = std::io::BufReader::new(file);
@@ -403,8 +405,6 @@ pub async fn run(mut opts: Opts) -> anyhow::Result<()> {
             .map(|url_str| Url::parse(&url_str))
             .collect::<Result<Vec<_>, _>>()?;
         UrlGenerator::new_multi_static(urls)
-    } else {
-        UrlGenerator::new_static(Url::parse(&opts.url)?)
     };
 
     if let Some(n) = opts.dump_urls {
@@ -779,7 +779,7 @@ pub async fn run(mut opts: Opts) -> anyhow::Result<()> {
                     } => {
                         if let Some(query_limit) = query_limit {
                             if latency_correction {
-                                client::work_with_qps(
+                                client::work_with_qps_latency_correction(
                                     client.clone(),
                                     result_tx,
                                     query_limit,
@@ -789,7 +789,7 @@ pub async fn run(mut opts: Opts) -> anyhow::Result<()> {
                                 )
                                 .await;
                             } else {
-                                client::work_with_qps_latency_correction(
+                                client::work_with_qps(
                                     client.clone(),
                                     result_tx,
                                     query_limit,
