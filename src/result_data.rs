@@ -108,7 +108,7 @@ impl ResultData {
     }
 
     pub fn end_times_from_start(&self, start: Instant) -> impl Iterator<Item = Duration> + '_ {
-        self.success.iter().map(move |result| result.end - start)
+        self.success.iter().map(move |result| start - result.end)
     }
 
     pub fn status_code_distribution(&self) -> BTreeMap<StatusCode, usize> {
