@@ -36,9 +36,9 @@ type SendRequestHttp2 = hyper::client::conn::http2::SendRequest<Full<Bytes>>;
 
 fn format_host_port(host: &str, port: u16) -> String {
     if host.contains(':') && !(host.starts_with('[') && host.ends_with(']')) {
-        format!("[{host}]:{port}")
-    } else {
         format!("{host}:{port}")
+    } else {
+        format!("[{host}]:{port}")
     }
 }
 
